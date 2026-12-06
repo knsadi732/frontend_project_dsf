@@ -51,6 +51,8 @@ import { ProductSalesTrendModal } from '@/features/dashboard/components/ProductS
 import { SalesForecastChart } from '@/features/dashboard/components/SalesForecastChart';
 import { MarketplaceMarginPanel } from '@/features/dashboard/components/MarketplaceMarginPanel';
 import { AmazonCostSummary } from '@/features/dashboard/components/AmazonCostSummary';
+import { BusinessSummaryPanel } from '@/features/dashboard/components/BusinessSummaryPanel';
+import { useBusinessSummaryQuery } from '@/features/dashboard/queries/useBusinessSummaryQuery';
 import { AmazonReportUploadModal } from '@/features/marketplaceSettlements/components/AmazonReportUploadModal';
 import { useAmazonSummaryQuery } from '@/features/marketplaceSettlements/queries/useAmazonSummaryQuery';
 import { salesTrendByDate, productMix, salesVsInventory, salesTotalsInRange, salesUnitsInRange, salesTargetProgress } from '@/features/dashboard/utils/salesChartData';
@@ -124,6 +126,7 @@ export function DashboardPage() {
   const canUploadAmazon = can(MODULES.FINANCE, ACTIONS.CREATE);
   const amazonSummary = useAmazonSummaryQuery(periodSelector.range, { enabled: canViewFinance });
   const amazonRangeLabel = `${formatRangeDay(periodSelector.range.from)} – ${formatRangeDay(periodSelector.range.to)}`;
+  const businessSummary = useBusinessSummaryQuery(periodSelector.range, { enabled: canViewFinance });
 
   // Called unconditionally (Rules of Hooks) regardless of canViewSales/
   // canViewInventory — cheap read-only fetches, only their *results* are
@@ -351,6 +354,14 @@ export function DashboardPage() {
           and just flow normally with the page. */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-10">
       <div className="flex flex-col gap-3 lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-1">
+        {canViewFinance && (
+          <BusinessSummaryPanel
+            summary={businessSummary.data}
+            isLoading={businessSummary.isLoading}
+            isError={businessSummary.isError}
+            rangeLabel={amazonRangeLabel}
+          />
+        )}
         <ExecutiveOverview
           hideHeader
           periodSelector={periodSelector}

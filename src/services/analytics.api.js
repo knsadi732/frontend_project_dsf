@@ -21,6 +21,10 @@ function parseWidget(widget) {
 export const analyticsApi = {
   dashboard: () => apiClient.get('/analytics/dashboard').then((res) => res.data.data.map(parseWidget)),
   widget: (key) => apiClient.get(`/analytics/dashboard/${key}`).then((res) => parseWidget(res.data.data)),
+  // Live business summary for [from, to] (YYYY-MM-DD, both optional = all time): actual/total sales, damage, GST,
+  // expenses (company + marketplace), inventory, received, settlement pending and payable — shaped by the backend.
+  businessSummary: ({ from, to } = {}) =>
+    apiClient.get('/analytics/business-summary', { params: { ...(from && { from }), ...(to && { to }) } }).then((res) => res.data.data),
   // Forces the nightly snapshot job to run immediately — no body, returns
   // { companies: <count regenerated> }.
   regenerate: () => apiClient.post('/analytics/regenerate').then((res) => res.data.data),
