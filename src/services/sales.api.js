@@ -52,6 +52,8 @@ function fromBackendOrder(order, submitted = {}) {
     deliveredAt: order.deliveredAt ?? order.delivered_at ?? submitted.deliveredAt ?? null,
     // 'marketplace' | 'online' | 'offline' — only present on list rows (order.repository.js attachOrderSource).
     orderSource: order.orderSource ?? order.order_source ?? submitted.orderSource ?? null,
+    // Cancelled or fully refunded (credit notes) — only present on list rows (order.repository.js attachOrderSource).
+    isRefunded: order.isRefunded ?? order.is_refunded ?? submitted.isRefunded ?? false,
     items:
       submitted.items ??
       (order.items ?? []).map((item) => ({

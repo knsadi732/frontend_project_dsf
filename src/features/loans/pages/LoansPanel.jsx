@@ -7,12 +7,12 @@ import { LoanDetailModal } from '@/features/loans/components/LoanDetailModal';
 import { AppTable } from '@/components/ui/AppTable';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { CancelButton, CreateButton } from '@/components/ui/ActionButtons';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { LOAN_STATUS_OPTIONS } from '@/features/loans/validators/loan.schema';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 const LOAN_STATUS_VARIANT = { active: 'warning', closed: 'success', written_off: 'danger' };
 
@@ -100,16 +100,15 @@ export function LoansPanel() {
         </div>
       </div>
 
-      <AppSelect
-        value={status}
-        onChange={(event) => {
-          setStatus(event.target.value);
+      <CategorizedFilterPanel
+        categories={[
+          { key: 'status', label: 'Status', options: [{ value: '', label: 'All' }, ...LOAN_STATUS_OPTIONS] },
+        ]}
+        values={{ status }}
+        onApply={(draft) => {
+          setStatus(draft.status ?? '');
           setPage(1);
         }}
-        options={LOAN_STATUS_OPTIONS}
-        placeholder="All statuses"
-        className="w-48"
-        aria-label="Filter by status"
       />
 
       <AppTable

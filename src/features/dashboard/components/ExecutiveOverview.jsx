@@ -70,7 +70,7 @@ export function ExecutiveOverview({
             <StatCard
               label="Sales"
               value={fmtCurrency(salesInPeriod)}
-              subtitle={`${ordersInPeriod ?? 0} orders in period`}
+              subtitle={`${ordersInPeriod ?? 0} orders · taxable, after refunds`}
               icon={ShoppingCart}
               tone="navy"
               onClick={() => navigate('/sales')}

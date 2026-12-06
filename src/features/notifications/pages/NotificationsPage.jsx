@@ -9,9 +9,9 @@ import { CommunicationLogsPanel } from '@/features/communicationLogs';
 import { useCommunicationLogsQuery } from '@/features/communicationLogs/queries/useCommunicationLogsQuery';
 import { StatCard } from '@/features/dashboard/components/StatCard';
 import { AppButton } from '@/components/ui/AppButton';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 const TYPE_FILTER_OPTIONS = [
   { value: 'information', label: 'Information' },
@@ -74,13 +74,14 @@ export function NotificationsPage() {
 
       {activeTab === 'notifications' && (
         <>
-          <AppSelect
-            value={typeFilter}
-            onChange={(event) => setTypeFilter(event.target.value)}
-            options={TYPE_FILTER_OPTIONS}
-            placeholder="All types"
-            className="w-48"
-            aria-label="Filter by type"
+          <CategorizedFilterPanel
+            categories={[
+              { key: 'typeFilter', label: 'Type', options: [{ value: '', label: 'All' }, ...TYPE_FILTER_OPTIONS] },
+            ]}
+            values={{ typeFilter }}
+            onApply={(draft) => {
+              setTypeFilter(draft.typeFilter ?? '');
+            }}
           />
 
           <NotificationList

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useAttendanceQuery } from '@/features/attendance/queries/useAttendanceQuery';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { AppTable } from '@/components/ui/AppTable';
 import { BaseBadge } from '@/components/ui/BaseBadge';
 import { RefreshButton } from '@/components/ui/RefreshButton';
@@ -9,6 +8,7 @@ import { PeriodSelectorBar } from '@/features/compliance/components/PeriodSelect
 import { usePeriodSelector } from '@/features/compliance/utils/usePeriodSelector';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
 import { getEmployeeFullName } from '@/utils/employeeName';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 const ATTENDANCE_STATUS_VARIANT = { present: 'success', absent: 'danger', half_day: 'warning', on_leave: 'info' };
 
@@ -54,13 +54,13 @@ export function AttendancePanel({ employeesById, employeeOptions }) {
       </div>
 
       <div className="grid grid-cols-3 gap-4">
-        <AppSelect
-          label="Employee"
-          placeholder="All employees"
-          options={employeeOptions}
-          value={employeeId}
-          onChange={(e) => {
-            setEmployeeId(e.target.value);
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'employeeId', label: 'Employee', options: [{ value: '', label: 'All' }, ...employeeOptions] },
+          ]}
+          values={{ employeeId }}
+          onApply={(draft) => {
+            setEmployeeId(draft.employeeId ?? '');
             setPage(1);
           }}
         />

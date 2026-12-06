@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Manual EC2 deploy notes + script (server address / key path) — this repo is public, so these stay on this laptop only.
+DEPLOY.local.md
+deploy.local.sh

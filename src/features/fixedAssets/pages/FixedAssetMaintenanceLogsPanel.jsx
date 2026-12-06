@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useFixedAssetsQuery } from '@/features/fixedAssets/queries/useFixedAssetsQuery';
 import { useFixedAssetMaintenanceLogsQuery } from '@/features/fixedAssets/queries/useFixedAssetMaintenanceLogsQuery';
 import { AppTable } from '@/components/ui/AppTable';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { FilterBar } from '@/components/ui/FilterBar';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 function money(value) {
   return value != null ? `₹${Number(value).toLocaleString('en-IN')}` : '—';
@@ -48,13 +48,15 @@ export function FixedAssetMaintenanceLogsPanel() {
       </div>
 
       <FilterBar>
-        <AppSelect
-          value={assetId}
-          onChange={(event) => { setAssetId(event.target.value); setPage(1); }}
-          options={assetOptions}
-          placeholder="All assets"
-          className="w-64"
-          aria-label="Filter by asset"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'assetId', label: 'Asset', options: [{ value: '', label: 'All' }, ...assetOptions] },
+          ]}
+          values={{ assetId }}
+          onApply={(draft) => {
+            setAssetId(draft.assetId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 

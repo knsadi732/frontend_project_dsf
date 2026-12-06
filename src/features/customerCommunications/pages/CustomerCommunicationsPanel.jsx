@@ -4,12 +4,12 @@ import { useCustomerCommunicationsQuery } from '@/features/customerCommunication
 import { useCreateCustomerCommunication } from '@/features/customerCommunications/mutations/useCreateCustomerCommunication';
 import { CustomerCommunicationTable } from '@/features/customerCommunications/components/CustomerCommunicationTable';
 import { CustomerCommunicationFormModal } from '@/features/customerCommunications/components/CustomerCommunicationFormModal';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { CreateButton } from '@/components/ui/ActionButtons';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { useAuth } from '@/hooks/useAuth';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 export function CustomerCommunicationsPanel() {
   const { user } = useAuth();
@@ -33,13 +33,14 @@ export function CustomerCommunicationsPanel() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <AppSelect
-          value={customerId}
-          onChange={(event) => setCustomerId(event.target.value)}
-          options={customerOptions}
-          placeholder="All customers"
-          className="w-64"
-          aria-label="Filter by customer"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'customerId', label: 'Customer', options: [{ value: '', label: 'All' }, ...customerOptions] },
+          ]}
+          values={{ customerId }}
+          onApply={(draft) => {
+            setCustomerId(draft.customerId ?? '');
+          }}
         />
         <Can module={MODULES.CUSTOMERS} action={ACTIONS.CREATE}>
           <CreateButton onClick={() => setFormOpen(true)} disabled={!customerId}>Log communication</CreateButton>

@@ -7,13 +7,18 @@
 // Sales revenue + order count within [from, to] (inclusive, "YYYY-MM-DD") —
 // powers the Executive Overview's period-scoped Sales tile, since the
 // analytics `sales_summary` widget is a fixed "today only" daily snapshot.
+// Actual sales only: cancelled / fully refunded orders (isRefunded) and free
+// replacements (total 0) are left out, and the amount is the taxable value
+// (subtotal, GST excluded) — not the GST-inclusive invoice total.
+const isActualSale = (order) => !order.isRefunded && Number(order.total ?? 0) > 0;
+
 export function salesTotalsInRange(orders, from, to) {
   if (!from || !to) return { total: 0, count: 0 };
   const inRange = orders.filter((order) => {
     const date = (order.orderDate || order.createdAt || '').slice(0, 10);
-    return date >= from && date <= to;
+    return date >= from && date <= to && isActualSale(order);
   });
-  return { total: inRange.reduce((sum, order) => sum + Number(order.total ?? 0), 0), count: inRange.length };
+  return { total: inRange.reduce((sum, order) => sum + Number(order.subtotal ?? order.total ?? 0), 0), count: inRange.length };
 }
 
 // Units (pairs) sold within [from, to] (inclusive, "YYYY-MM-DD") — powers the
@@ -23,7 +28,7 @@ export function salesUnitsInRange(orders, from, to) {
   if (!from || !to) return 0;
   return orders.reduce((sum, order) => {
     const date = (order.orderDate || order.createdAt || '').slice(0, 10);
-    if (date < from || date > to) return sum;
+    if (date < from || date > to || !isActualSale(order)) return sum;
     const orderUnits = (order.items ?? []).reduce((qty, item) => qty + Number(item.quantity ?? 0), 0);
     return sum + orderUnits;
   }, 0);

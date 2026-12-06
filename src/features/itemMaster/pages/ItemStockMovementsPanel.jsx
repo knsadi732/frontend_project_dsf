@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { useItemVariantsQuery } from '@/features/itemMaster/queries/useItemVariantsQuery';
 import { useItemStockMovementsQuery } from '@/features/itemMaster/queries/useItemStockMovementsQuery';
 import { AppTable } from '@/components/ui/AppTable';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { FilterBar } from '@/components/ui/FilterBar';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 const MOVEMENT_TYPE_VARIANT = { receipt: 'success', consumption: 'warning', adjustment: 'info' };
 
@@ -49,13 +49,15 @@ export function ItemStockMovementsPanel() {
       </div>
 
       <FilterBar>
-        <AppSelect
-          value={itemVariantId}
-          onChange={(event) => { setItemVariantId(event.target.value); setPage(1); }}
-          options={itemVariantOptions}
-          placeholder="All items"
-          className="w-64"
-          aria-label="Filter by item"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'itemVariantId', label: 'Item', options: [{ value: '', label: 'All' }, ...itemVariantOptions] },
+          ]}
+          values={{ itemVariantId }}
+          onApply={(draft) => {
+            setItemVariantId(draft.itemVariantId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 

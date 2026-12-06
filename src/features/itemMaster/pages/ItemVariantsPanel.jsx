@@ -9,10 +9,10 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EditButton, CreateButton } from '@/components/ui/ActionButtons';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { FilterBar } from '@/components/ui/FilterBar';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 // Item Variant (Chapter 8 — Item -> Variant -> SKU) — lets one Item Master
 // row (e.g. "Shole") carry multiple size/color SKUs, mirroring how Product
@@ -81,13 +81,15 @@ export function ItemVariantsPanel() {
       </div>
 
       <FilterBar>
-        <AppSelect
-          value={itemId}
-          onChange={(event) => { setItemId(event.target.value); setPage(1); }}
-          options={itemOptions}
-          placeholder="All items"
-          className="w-72"
-          aria-label="Filter by item"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'itemId', label: 'Item', options: [{ value: '', label: 'All' }, ...itemOptions] },
+          ]}
+          values={{ itemId }}
+          onApply={(draft) => {
+            setItemId(draft.itemId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 

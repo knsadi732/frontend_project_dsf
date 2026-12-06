@@ -9,12 +9,12 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { EditButton, CreateButton } from '@/components/ui/ActionButtons';
 import { RefreshButton } from '@/components/ui/RefreshButton';
 import { FilterBar } from '@/components/ui/FilterBar';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { useDebounce } from '@/hooks/useDebounce';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 export function ItemsPanel() {
   const [page, setPage] = useState(1);
@@ -80,13 +80,15 @@ export function ItemsPanel() {
 
       <FilterBar>
         <SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search items…" className="w-72" />
-        <AppSelect
-          value={itemCategoryId}
-          onChange={(event) => { setItemCategoryId(event.target.value); setPage(1); }}
-          options={categoryOptions}
-          placeholder="All categories"
-          className="w-56"
-          aria-label="Filter by category"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'itemCategoryId', label: 'Category', options: [{ value: '', label: 'All' }, ...categoryOptions] },
+          ]}
+          values={{ itemCategoryId }}
+          onApply={(draft) => {
+            setItemCategoryId(draft.itemCategoryId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 

@@ -5,7 +5,6 @@ import { useCreateFixedAsset } from '@/features/fixedAssets/mutations/useCreateF
 import { FixedAssetFormModal } from '@/features/fixedAssets/components/FixedAssetFormModal';
 import { FixedAssetDetailModal } from '@/features/fixedAssets/components/FixedAssetDetailModal';
 import { AppTable } from '@/components/ui/AppTable';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CreateButton } from '@/components/ui/ActionButtons';
 import { RefreshButton } from '@/components/ui/RefreshButton';
@@ -13,6 +12,7 @@ import { FilterBar } from '@/components/ui/FilterBar';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 const STATUS_VARIANT = { in_use: 'success', under_maintenance: 'warning', idle: 'default', disposed: 'danger' };
 
@@ -74,21 +74,17 @@ export function FixedAssetsRegisterPanel() {
       </div>
 
       <FilterBar>
-        <AppSelect
-          value={status}
-          onChange={(event) => { setStatus(event.target.value); setPage(1); }}
-          options={STATUS_OPTIONS}
-          placeholder="All statuses"
-          className="w-48"
-          aria-label="Filter by status"
-        />
-        <AppSelect
-          value={itemCategoryId}
-          onChange={(event) => { setItemCategoryId(event.target.value); setPage(1); }}
-          options={categoryOptions}
-          placeholder="All categories"
-          className="w-56"
-          aria-label="Filter by category"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'status', label: 'Status', options: [{ value: '', label: 'All' }, ...STATUS_OPTIONS] },
+            { key: 'itemCategoryId', label: 'Category', options: [{ value: '', label: 'All' }, ...categoryOptions] },
+          ]}
+          values={{ status, itemCategoryId }}
+          onApply={(draft) => {
+            setStatus(draft.status ?? '');
+            setItemCategoryId(draft.itemCategoryId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 

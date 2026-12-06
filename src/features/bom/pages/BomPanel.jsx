@@ -8,7 +8,6 @@ import { BomBuilderModal } from '@/features/bom/components/BomBuilderModal';
 import { BomLineFormModal } from '@/features/bom/components/BomLineFormModal';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { FilterBar } from '@/components/ui/FilterBar';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { AppTable } from '@/components/ui/AppTable';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppModal } from '@/components/ui/AppModal';
@@ -18,6 +17,7 @@ import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { useDebounce } from '@/hooks/useDebounce';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 // Master data: "1 unit of Product X needs Y of raw material Z" — feeds the
 // Material Issue Request auto-raised the moment a Work Order is created for
@@ -106,13 +106,13 @@ export function BomPanel() {
           placeholder="Search BOM lines…"
           className="w-72"
         />
-        <AppSelect
-          placeholder="All products"
-          className="w-56"
-          options={productOptions}
-          value={productFilter}
-          onChange={(event) => {
-            setProductFilter(event.target.value);
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'productFilter', label: 'Product', options: [{ value: '', label: 'All' }, ...productOptions] },
+          ]}
+          values={{ productFilter }}
+          onApply={(draft) => {
+            setProductFilter(draft.productFilter ?? '');
             setPage(1);
           }}
         />

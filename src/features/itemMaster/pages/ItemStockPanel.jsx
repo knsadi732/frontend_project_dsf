@@ -7,7 +7,6 @@ import { useConsumeStock } from '@/features/itemMaster/mutations/useConsumeStock
 import { ReceiveStockModal } from '@/features/itemMaster/components/ReceiveStockModal';
 import { ConsumeStockModal } from '@/features/itemMaster/components/ConsumeStockModal';
 import { AppTable } from '@/components/ui/AppTable';
-import { AppSelect } from '@/components/ui/AppSelect';
 import { AppButton } from '@/components/ui/AppButton';
 import { CreateButton } from '@/components/ui/ActionButtons';
 import { RefreshButton } from '@/components/ui/RefreshButton';
@@ -15,6 +14,7 @@ import { FilterBar } from '@/components/ui/FilterBar';
 import { Can } from '@/routes/PermissionGuard';
 import { MODULES, ACTIONS } from '@/constants/roles';
 import { DEFAULT_PAGE_SIZE } from '@/config/constants';
+import { CategorizedFilterPanel } from '@/components/ui/CategorizedFilterPanel';
 
 export function ItemStockPanel() {
   const [page, setPage] = useState(1);
@@ -85,13 +85,15 @@ export function ItemStockPanel() {
       </div>
 
       <FilterBar>
-        <AppSelect
-          value={warehouseId}
-          onChange={(event) => { setWarehouseId(event.target.value); setPage(1); }}
-          options={warehouseOptions}
-          placeholder="All warehouses"
-          className="w-56"
-          aria-label="Filter by warehouse"
+        <CategorizedFilterPanel
+          categories={[
+            { key: 'warehouseId', label: 'Warehouse', options: [{ value: '', label: 'All' }, ...warehouseOptions] },
+          ]}
+          values={{ warehouseId }}
+          onApply={(draft) => {
+            setWarehouseId(draft.warehouseId ?? '');
+            setPage(1);
+          }}
         />
       </FilterBar>
 
